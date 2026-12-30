@@ -369,7 +369,7 @@ def processing_pipeline(
         cnn_windows_normalised_reshaped = cnn_windows_normalised_reshaped.reshape(-1, 1, window_height, window_width)
 
         test_dataset = TensorDataset(torch.from_numpy(cnn_windows_normalised_reshaped))
-        test_loader = DataLoader(test_dataset, shuffle=False)
+        test_loader = DataLoader(test_dataset, batch_size=16, shuffle=False)
 
         predictions = []
         index = 0
@@ -379,9 +379,10 @@ def processing_pipeline(
                 x = batch[0]
                 outputs = classification_net(x)
                 _, predicted = torch.max(outputs.data, 1)
-                predictions.append(predicted.item())
-                locations[index].append(predicted.item())
-                index += 1
+                for p in predicted.tolist():
+                    predictions.append(p)
+                    locations[index].append(p)
+                    index += 1
 
                 # for 2 classes: 0 = Cracking, 1 = Other
                 # for w, p in zip(x, predicted):
